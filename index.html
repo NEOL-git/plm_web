@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New 솔루션팀 PLM 대시보드</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:'Pretendard',-apple-system,BlinkMacSystemFont,sans-serif;color:#0F1E3D;background:#FFFFFF;-webkit-font-smoothing:antialiased;word-break:keep-all;}
+a{text-decoration:none;color:inherit;}
+::selection{background:#3B6FE0;color:#fff;}
+
+/* ---- scroll reveal ---- */
+[data-reveal]{opacity:0;transform:translateY(22px);transition:opacity .8s cubic-bezier(.22,.61,.36,1),transform .8s cubic-bezier(.22,.61,.36,1);}
+[data-reveal].in{opacity:1;transform:none;}
+
+/* ---- icons (local sprite) ---- */
+.ic{width:1em;height:1em;fill:currentColor;display:inline-block;vertical-align:-0.125em;flex-shrink:0;}
+
+/* ---- hero grid mask reveal (flip) ---- */
+.hero-grid{position:absolute;inset:0;z-index:2;display:grid;pointer-events:none;transition:opacity .9s ease;perspective:1100px;}
+.hero-grid .tile{
+  /* visible glassy tiles that flip away to reveal the video */
+  background:linear-gradient(150deg,rgba(22,40,78,0.86),rgba(9,17,35,0.74));
+  box-shadow:inset 0 0 0 0.5px rgba(255,255,255,0.14);
+  opacity:1;
+  transform:rotateX(0deg);
+  transform-origin:center;
+  backface-visibility:hidden;
+  will-change:transform,opacity;
+  transition:transform .5s cubic-bezier(.45,.05,.25,1),opacity .5s ease;
+}
+.hero-grid.revealed .tile{opacity:0;transform:rotateX(92deg);}
+@media (prefers-reduced-motion: reduce){
+  .hero-grid .tile{transition:none;}
+  [data-reveal]{transition:none;}
+}
+</style>
+</head>
+<body>
+
+<div style="overflow-x:hidden;">
+
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-chart-square" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M3.464 3.464C2 4.93 2 7.286 2 12s0 7.071 1.464 8.535C4.93 22 7.286 22 12 22s7.071 0 8.535-1.465C22 19.072 22 16.714 22 12s0-7.071-1.465-8.536C19.072 2 16.714 2 12 2S4.929 2 3.464 3.464M17 12.25a.75.75 0 0 1 .75.75v5a.75.75 0 0 1-1.5 0v-5a.75.75 0 0 1 .75-.75M12.75 6a.75.75 0 0 0-1.5 0v12a.75.75 0 0 0 1.5 0zM7 8.25a.75.75 0 0 1 .75.75v9a.75.75 0 0 1-1.5 0V9A.75.75 0 0 1 7 8.25" clip-rule="evenodd"/></symbol>
+  <symbol id="ic-arrow-ur" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6m0 0H9m9 0v9"/></symbol>
+  <symbol id="ic-graph" viewBox="0 0 24 24"><path fill="currentColor" d="M2 12c0-4.714 0-7.071 1.464-8.536C4.93 2 7.286 2 12 2s7.071 0 8.535 1.464C22 4.93 22 7.286 22 12s0 7.071-1.465 8.535C19.072 22 16.714 22 12 22s-7.071 0-8.536-1.465C2 19.072 2 16.714 2 12" opacity=".5"/><path fill="currentColor" d="M17.576 10.48a.75.75 0 0 0-1.152-.96l-1.797 2.156c-.37.445-.599.716-.786.885a.8.8 0 0 1-.163.122l-.011.005l-.008-.004l-.003-.001a.8.8 0 0 1-.164-.122c-.187-.17-.415-.44-.786-.885l-.292-.35c-.328-.395-.625-.75-.901-1c-.301-.272-.68-.514-1.18-.514s-.878.242-1.18.514c-.276.25-.572.605-.9 1l-1.83 2.194a.75.75 0 0 0 1.153.96l1.797-2.156c.37-.445.599-.716.786-.885a.8.8 0 0 1 .163-.122l.007-.003l.004-.001q.004 0 .011.004a.8.8 0 0 1 .164.122c.187.17.415.44.786.885l.292.35c.329.395.625.75.901 1c.301.272.68.514 1.18.514s.878-.242 1.18-.514c.276-.25.572-.605.9-1zM22 5a3 3 0 1 1-6 0a3 3 0 0 1 6 0"/></symbol>
+  <symbol id="ic-chart2" viewBox="0 0 24 24"><path fill="currentColor" d="M3.293 9.293C3 9.586 3 10.057 3 11v6c0 .943 0 1.414.293 1.707S4.057 19 5 19s1.414 0 1.707-.293S7 17.943 7 17v-6c0-.943 0-1.414-.293-1.707S5.943 9 5 9s-1.414 0-1.707.293"/><path fill="currentColor" d="M17.293 2.293C17 2.586 17 3.057 17 4v13c0 .943 0 1.414.293 1.707S18.057 19 19 19s1.414 0 1.707-.293S21 17.943 21 17V4c0-.943 0-1.414-.293-1.707S19.943 2 19 2s-1.414 0-1.707.293" opacity=".4"/><path fill="currentColor" d="M10 7c0-.943 0-1.414.293-1.707S11.057 5 12 5s1.414 0 1.707.293S14 6.057 14 7v10c0 .943 0 1.414-.293 1.707S12.943 19 12 19s-1.414 0-1.707-.293S10 17.943 10 17z" opacity=".7"/><path fill="currentColor" d="M3 21.25a.75.75 0 0 0 0 1.5h18a.75.75 0 0 0 0-1.5z"/></symbol>
+  <symbol id="ic-users" viewBox="0 0 24 24"><circle cx="15" cy="6" r="3" fill="currentColor" opacity=".4"/><ellipse cx="16" cy="17" fill="currentColor" opacity=".4" rx="5" ry="3"/><circle cx="9.001" cy="6" r="4" fill="currentColor"/><ellipse cx="9.001" cy="17.001" fill="currentColor" rx="7" ry="4"/></symbol>
+  <symbol id="ic-shield-duo" viewBox="0 0 24 24"><path fill="currentColor" d="M3 10.417c0-3.198 0-4.797.378-5.335c.377-.537 1.88-1.052 4.887-2.081l.573-.196C10.405 2.268 11.188 2 12 2s1.595.268 3.162.805l.573.196c3.007 1.029 4.51 1.544 4.887 2.081C21 5.62 21 7.22 21 10.417v1.574c0 5.638-4.239 8.375-6.899 9.536C13.38 21.842 13.02 22 12 22s-1.38-.158-2.101-.473C7.239 20.365 3 17.63 3 11.991z" opacity=".5"/><path fill="currentColor" d="M12 7.25a.75.75 0 0 1 .75.75v4a.75.75 0 0 1-1.5 0V8a.75.75 0 0 1 .75-.75M12 16a1 1 0 1 0 0-2a1 1 0 0 0 0 2"/></symbol>
+  <symbol id="ic-pie" viewBox="0 0 24 24"><path fill="currentColor" d="M6.222 4.601a9.5 9.5 0 0 1 1.395-.771c1.372-.615 2.058-.922 2.97-.33c.913.59.913 1.56.913 3.5v1.5c0 1.886 0 2.828.586 3.414s1.528.586 3.414.586H17c1.94 0 2.91 0 3.5.912c.592.913.285 1.599-.33 2.97a9.5 9.5 0 0 1-10.523 5.435A9.5 9.5 0 0 1 6.222 4.601"/><path fill="currentColor" d="M21.446 7.069a8.03 8.03 0 0 0-4.515-4.515C15.389 1.947 14 3.344 14 5v4a1 1 0 0 0 1 1h4c1.657 0 3.053-1.39 2.446-2.931"/></symbol>
+  <symbol id="ic-scatter" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M3.464 3.464C2 4.93 2 7.286 2 12s0 7.071 1.464 8.535C4.93 22 7.286 22 12 22s7.071 0 8.535-1.465C22 19.072 22 16.714 22 12s0-7.071-1.465-8.536C19.072 2 16.714 2 12 2S4.929 2 3.464 3.464M13.75 10c0 .414.336.75.75.75h.69l-2.013 2.013a.25.25 0 0 1-.354 0l-1.586-1.586a1.75 1.75 0 0 0-2.474 0L6.47 13.47a.75.75 0 1 0 1.06 1.06l2.293-2.293a.25.25 0 0 1 .354 0l1.586 1.586a1.75 1.75 0 0 0 2.474 0l2.013-2.012v.689a.75.75 0 0 0 1.5 0V10a.75.75 0 0 0-.75-.75h-2.5a.75.75 0 0 0-.75.75" clip-rule="evenodd"/></symbol>
+  <symbol id="ic-ranking" viewBox="0 0 24 24"><path fill="currentColor" d="M11 10h2c1.414 0 2.121 0 2.56.44c.44.439.44 1.146.44 2.56v6c0-1.414 0-2.121.44-2.56C16.878 16 17.585 16 19 16s2.121 0 2.56.44c.44.439.44 1.146.44 2.56v3H2c0-1.414 0-2.121.44-2.56C2.878 19 3.585 19 5 19s2.121 0 2.56.44C8 19.878 8 20.585 8 22v-9c0-1.414 0-2.121.44-2.56C8.878 10 9.585 10 11 10m.146-6.977C11.526 2.34 11.716 2 12 2s.474.34.854 1.023l.098.176c.108.194.162.29.246.354c.085.064.19.088.4.135l.19.044c.738.167 1.107.25 1.195.532s-.164.577-.667 1.165l-.13.152c-.143.167-.215.25-.247.354s-.021.215 0 .438l.02.203c.076.785.114 1.178-.115 1.352c-.23.175-.576.015-1.267-.303l-.178-.082c-.197-.09-.295-.136-.399-.136s-.202.046-.399.136l-.178.082c-.691.318-1.037.478-1.267.303c-.23-.174-.191-.567-.115-1.352l.02-.203c.021-.223.032-.334 0-.438s-.104-.187-.247-.354l-.13-.152c-.503-.588-.755-.882-.667-1.165c.088-.282.457-.365 1.195-.532l.19-.044c.21-.047.315-.07.4-.135c.084-.064.138-.16.246-.354z"/></symbol>
+  <symbol id="ic-shield" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M3 10.417c0-3.198 0-4.797.378-5.335c.377-.537 1.88-1.052 4.887-2.081l.573-.196C10.405 2.268 11.188 2 12 2s1.595.268 3.162.805l.573.196c3.007 1.029 4.51 1.544 4.887 2.081C21 5.62 21 7.22 21 10.417v1.574c0 5.638-4.239 8.375-6.899 9.536C13.38 21.842 13.02 22 12 22s-1.38-.158-2.101-.473C7.239 20.365 3 17.63 3 11.991zm9-3.167a.75.75 0 0 1 .75.75v4a.75.75 0 0 1-1.5 0V8a.75.75 0 0 1 .75-.75M12 16a1 1 0 1 0 0-2a1 1 0 0 0 0 2" clip-rule="evenodd"/></symbol>
+  <symbol id="ic-check" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M22 12c0 5.523-4.477 10-10 10S2 17.523 2 12S6.477 2 12 2s10 4.477 10 10m-5.97-3.03a.75.75 0 0 1 0 1.06l-5 5a.75.75 0 0 1-1.06 0l-2-2a.75.75 0 1 1 1.06-1.06l1.47 1.47l2.235-2.235L14.97 8.97a.75.75 0 0 1 1.06 0" clip-rule="evenodd"/></symbol>
+</svg>
+
+<nav style="position:fixed;top:36px;left:50%;transform:translateX(-50%);width:calc(100% - 40px);max-width:1180px;display:flex;align-items:center;justify-content:space-between;padding:11px 14px 11px 22px;background:rgba(255,255,255,0.72);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);border:1px solid rgba(15,30,61,0.08);border-radius:16px;box-shadow:0 8px 30px rgba(15,30,61,0.08);z-index:100;">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <div style="width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#3B6FE0,#1E3463);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(59,111,224,0.35);">
+      <svg class="ic" style="color:#fff;font-size:17px;"><use href="#ic-chart-square"></use></svg>
+    </div>
+    <span style="font-weight:800;font-size:17px;letter-spacing:-0.02em;white-space:nowrap;">New 솔루션팀<span style="color:rgb(59,111,224);">&nbsp;PLM 대시보드</span></span>
+  </div>
+  <a href="#contact" style="display:inline-flex;align-items:center;gap:7px;background:#0F1E3D;color:#fff;font-size:13.5px;font-weight:600;padding:10px 18px;border-radius:11px;white-space:nowrap;">
+    대시보드 바로가기 <svg class="ic" style="font-size:15px;"><use href="#ic-arrow-ur"></use></svg>
+  </a>
+</nav>
+
+<!-- HERO -->
+<section data-hero style="position:relative;background:radial-gradient(120% 90% at 50% -10%,#16284E 0%,#0C1730 55%,#0A1326 100%);padding:200px 24px 120px;overflow:hidden;">
+  <video src="assets/6116450a.mp4" autoplay muted playsinline data-hero-video style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 12%;z-index:0;transition:opacity 1s ease;"></video>
+  <div style="position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(10,19,38,0.72) 0%,rgba(10,19,38,0.58) 45%,rgba(10,19,38,0.86) 100%);"></div>
+  <div style="position:absolute;top:-120px;left:50%;transform:translateX(-50%);width:760px;height:420px;z-index:1;background:radial-gradient(closest-side,rgba(59,111,224,0.32),transparent);filter:blur(20px);"></div>
+
+  <!-- grid mask reveal overlay (tiles injected by JS) -->
+  <div class="hero-grid" data-reveal-grid></div>
+
+  <div style="position:relative;z-index:3;max-width:920px;margin:0 auto;text-align:center;">
+    <div data-reveal style="display:inline-flex;align-items:center;gap:9px;padding:7px 15px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.05);border-radius:999px;margin-bottom:56px;">
+      <span style="width:7px;height:7px;border-radius:50%;background:#5BE3A0;box-shadow:0 0 8px #5BE3A0;"></span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:0.16em;text-transform:uppercase;color:#A7B8DC;">Enterprise Solution Intelligence</span>
+    </div>
+    <h1 data-reveal style="margin:0 0 48px;font-size:50px;line-height:1.6;letter-spacing:-0.035em;font-weight:800;color:#fff;">솔루션 별 생산성 지표 관리를 위한<div>통합 대시보드 사이트</div></h1>
+    <p data-reveal style="margin:0 auto;max-width:660px;font-size:19px;line-height:2.15;color:#C4D0E8;font-weight:400;">인당 생산성·수익률·CAGR까지. 솔루션 포트폴리오의 모든 지표를 진단하고, <br>&nbsp;관리가 필요한 구역을 한눈에 찾아냅니다.</p>
+  </div>
+</section>
+
+<!-- STATS STRIP -->
+<section style="background:#0A1326;padding:0 24px 78px;">
+  <div data-reveal style="max-width:1080px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.08);border-radius:18px;overflow:hidden;">
+    <div style="background:#0C1730;padding:30px 26px;">
+      <div style="font-size:38px;font-weight:800;color:#fff;letter-spacing:-0.03em;">50<span style="color:rgb(59,111,224);">+</span></div>
+      <div style="margin-top:6px;font-size:13.5px;color:#8FA0C6;">관리 중인 엔터프라이즈 솔루션</div>
+    </div>
+    <div style="background:#0C1730;padding:30px 26px;">
+      <div style="font-size:38px;font-weight:800;color:#fff;letter-spacing:-0.03em;">4 &gt; 18 &gt; 50</div>
+      <div style="margin-top:6px;font-size:13.5px;color:#8FA0C6;">대분류 / 중분류 / 소분류 카테고리 체계</div>
+    </div>
+    <div style="background:#0C1730;padding:30px 26px;">
+      <div style="font-size:38px;font-weight:800;color:#fff;letter-spacing:-0.03em;">3<span style="font-size:24px;color:#8FA0C6;">개년</span></div>
+      <div style="margin-top:6px;font-size:13.5px;color:#8FA0C6;">매출 CAGR 추적 (24→26년)</div>
+    </div>
+    <div style="background:#0C1730;padding:30px 26px;">
+      <div style="font-size:38px;font-weight:800;color:#fff;letter-spacing:-0.03em;">Q1–Q4</div>
+      <div style="margin-top:6px;font-size:13.5px;color:#8FA0C6;">PLM 4분면 세그먼트 진단</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" style="background:#F6F8FC;padding:108px 24px;">
+  <div style="max-width:1080px;margin:0 auto;">
+    <div data-reveal style="max-width:680px;margin-bottom:56px;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.16em;text-transform:uppercase;color:#3B6FE0;margin-bottom:16px;">Core Capabilities</div>
+      <h2 style="margin:0 0 18px;font-size:42px;line-height:1.18;letter-spacing:-0.03em;font-weight:800;">포트폴리오 전체를 꿰뚫는<br>네 가지 핵심 기능</h2>
+      <p style="margin:0;font-size:17px;line-height:1.7;color:#5A6577;">PLM framework 기반의 의사결정 지원도구 입니다.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:22px;">
+
+      <div data-reveal style="background:#fff;border:1px solid #E8ECF3;border-radius:22px;padding:34px;box-shadow:0 1px 3px rgba(15,30,61,0.04);">
+        <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#EAF0FF,#D5E2FB);display:flex;align-items:center;justify-content:center;margin-bottom:22px;">
+          <svg class="ic" style="font-size:28px;color:#2A4D9E;"><use href="#ic-graph"></use></svg>
+        </div>
+        <h3 style="margin:0 0 10px;font-size:21px;font-weight:700;letter-spacing:-0.02em;">PLM 세그먼트 분석</h3>
+        <p style="margin:0;font-size:15px;line-height:1.65;color:#5A6577;">수익성과 매출을 두 축으로 한 4분면 위에서 솔루션을 진단합니다. 적극성장·수익성강화·외형확대·슬림화 영역이 자동으로 구분됩니다.</p>
+      </div>
+      <div data-reveal style="background:#fff;border:1px solid #E8ECF3;border-radius:22px;padding:34px;box-shadow:0 1px 3px rgba(15,30,61,0.04);">
+        <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#EAF0FF,#D5E2FB);display:flex;align-items:center;justify-content:center;margin-bottom:22px;">
+          <svg class="ic" style="font-size:28px;color:#2A4D9E;"><use href="#ic-chart2"></use></svg>
+        </div>
+        <h3 style="margin:0 0 10px;font-size:21px;font-weight:700;letter-spacing:-0.02em;">핵심 지표 한눈에</h3>
+        <p style="margin:0;font-size:15px;line-height:1.65;color:#5A6577;">인당 생산성·수익률·3년 매출 CAGR을 동일한 기준으로 비교합니다. 솔루션별 순위와 추세를 한 화면에서 확인하세요.</p>
+      </div>
+      <div data-reveal style="background:#fff;border:1px solid #E8ECF3;border-radius:22px;padding:34px;box-shadow:0 1px 3px rgba(15,30,61,0.04);">
+        <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#EAF0FF,#D5E2FB);display:flex;align-items:center;justify-content:center;margin-bottom:22px;">
+          <svg class="ic" style="font-size:28px;color:#2A4D9E;"><use href="#ic-users"></use></svg>
+        </div>
+        <h3 style="margin:0 0 10px;font-size:21px;font-weight:700;letter-spacing:-0.02em;">인당 생산성 관리</h3>
+        <p style="margin:0;font-size:15px;line-height:1.65;color:#5A6577;">30여 개 솔루션 각각의 인당 생산성을 추적합니다. 인력 대비 성과가 어디서 나오는지, 어디가 정체됐는지 즉시 드러납니다.</p>
+      </div>
+      <div data-reveal style="background:#fff;border:1px solid #E8ECF3;border-radius:22px;padding:34px;box-shadow:0 1px 3px rgba(15,30,61,0.04);">
+        <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#EAF0FF,#D5E2FB);display:flex;align-items:center;justify-content:center;margin-bottom:22px;">
+          <svg class="ic" style="font-size:28px;color:#2A4D9E;"><use href="#ic-shield-duo"></use></svg>
+        </div>
+        <h3 style="margin:0 0 10px;font-size:21px;font-weight:700;letter-spacing:-0.02em;">특별 관리 구역</h3>
+        <p style="margin:0;font-size:15px;line-height:1.65;color:#5A6577;">지표가 기준 이하로 떨어진 솔루션을 별도 구역으로 분리해 관리합니다. 놓치기 쉬운 저성과 영역을 시스템이 먼저 짚어줍니다.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CLASSIFICATION SYSTEM -->
+<section id="system" style="background:#fff;padding:108px 24px;">
+  <div style="max-width:1080px;margin:0 auto;">
+    <div data-reveal style="text-align:center;max-width:680px;margin:0 auto 56px;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.16em;text-transform:uppercase;color:#3B6FE0;margin-bottom:16px;">Classification System</div>
+      <h2 style="margin:0 0 18px;font-size:42px;line-height:1.18;letter-spacing:-0.03em;font-weight:800;">대분류 → 중분류 → 소분류 체계 관리</h2>
+      <p style="margin:0;font-size:17px;line-height:1.7;color:#5A6577;">4개 대분류 카테고리 아래 모든 솔루션과 지표가 정렬됩니다.&nbsp;<br>어느 계층에서 보든 매출·EBITDA·수익률·CAGR이 같은 기준으로 연결됩니다.</p>
+    </div>
+
+    <div data-reveal style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px;">
+      <div style="border:1px solid #E8ECF3;border-radius:20px;padding:28px;background:linear-gradient(180deg,#FBFCFE,#F4F7FD);">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:30px;font-weight:600;color:#3B6FE0;">01</div>
+        <h3 style="margin:14px 0 8px;font-size:18px;font-weight:700;">통신 인프라</h3>
+        <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#5A6577;">IoT 회선, 전용 회선 및 회선 기반 구축 사업</p>
+        <div style="font-size:13px;color:#41506B;font-weight:600;">세분류 8개</div>
+      </div>
+      <div style="border:1px solid #E8ECF3;border-radius:20px;padding:28px;background:linear-gradient(180deg,#FBFCFE,#F4F7FD);">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:30px;font-weight:600;color:#3B6FE0;">02</div>
+        <h3 style="margin:14px 0 8px;font-size:18px;font-weight:700;">통신 솔루션</h3>
+        <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#5A6577;">공공 수주 사업 및 에너지, 보안, 광고 솔루션 사업 등</p>
+        <div style="font-size:13px;color:#41506B;font-weight:600;">세분류 7개</div>
+      </div>
+      <div style="border:1px solid #E8ECF3;border-radius:20px;padding:28px;background:linear-gradient(180deg,#FBFCFE,#F4F7FD);">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:30px;font-weight:600;color:#3B6FE0;">03</div>
+        <h3 style="margin:14px 0 8px;font-size:18px;font-weight:700;">AI 인프라</h3>
+        <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#5A6577;">AI Cloud MSP 사업, 고객 맞춤형 AI Infra 구축 사업</p>
+        <div style="font-size:13px;color:#41506B;font-weight:600;">세분류 8개</div>
+      </div>
+      <div style="border:1px solid #E8ECF3;border-radius:20px;padding:28px;background:linear-gradient(180deg,#FBFCFE,#F4F7FD);">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:30px;font-weight:600;color:#3B6FE0;">04</div>
+        <h3 style="margin:14px 0 8px;font-size:18px;font-weight:700;">AI 솔루션</h3>
+        <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#5A6577;">AI 기반 AICC, Gen AI, 디지털 트윈, Data 플랫폼 사업 등</p>
+        <div style="font-size:13px;color:#41506B;font-weight:600;">세분류 7개</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD PREVIEW -->
+<section id="preview" style="background:#F6F8FC;padding:108px 24px;">
+  <div style="max-width:1100px;margin:0 auto;">
+    <div data-reveal style="text-align:center;max-width:680px;margin:0 auto 56px;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.16em;text-transform:uppercase;color:#3B6FE0;margin-bottom:16px;">Inside the Dashboard</div>
+      <h2 style="margin:0 0 18px;font-size:42px;line-height:1.18;letter-spacing:-0.03em;font-weight:800;">실제 화면으로 보는<br>분석의 흐름</h2>
+      <p style="margin:0;font-size:17px;line-height:1.7;color:#5A6577;">카테고리별 비중에서 세그먼트 진단, 순위 정렬까지 — 대시보드 활용한 데이터 분석</p>
+    </div>
+
+    <!-- showcase C: donut -->
+    <div data-reveal style="display:grid;grid-template-columns:340px 1fr;gap:48px;align-items:center;margin-bottom:64px;">
+      <div>
+        <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 13px;background:#EAF0FF;border-radius:999px;margin-bottom:18px;">
+          <svg class="ic" style="font-size:15px;color:#2A4D9E;"><use href="#ic-pie"></use></svg>
+          <span style="font-size:12.5px;font-weight:600;color:#2A4D9E;">대분류별 비중</span>
+        </div>
+        <h3 style="margin:0 0 14px;font-size:27px;font-weight:700;letter-spacing:-0.02em;">매출과 EBITDA의<br>구성 비중까지</h3>
+        <p style="margin:0;font-size:15px;line-height:1.7;color:#5A6577;">대분류 단위로 26년 매출액과 EBITDA의 구성 비중을 도넛으로 보여주고, 중분류별 연도 지표 테이블로 곧장 연결됩니다. 어디서 수익이 만들어지는지 구조가 드러납니다.</p>
+      </div>
+      <div style="background:#fff;border:1px solid #E2E7F0;border-radius:18px;padding:8px;box-shadow:0 24px 60px rgba(15,30,61,0.10);">
+        <div style="border-radius:12px;overflow:hidden;border:1px solid #EEF1F7;padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+          <div style="text-align:center;">
+            <div style="font-size:12.5px;font-weight:700;color:#1F2C44;margin-bottom:16px;text-align:left;">대분류 26년 매출액 비중</div>
+            <div style="position:relative;width:158px;height:158px;margin:0 auto;border-radius:50%;background:conic-gradient(#2A4D9E 0 49.9%,#5E81D4 49.9% 83.8%,#8FAEE6 83.8% 92.3%,#B9CEF2 92.3% 98.4%,#E6EEFB 98.4% 100%);">
+              <div style="position:absolute;inset:34px;background:#fff;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;"><span style="font-size:21px;font-weight:800;color:#1F2C44;">2,946</span><span style="font-size:11px;color:#8A94A6;">억</span></div>
+            </div>
+            <div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:16px;font-size:10.5px;color:#5A6577;">
+              <span style="display:flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:2px;background:#2A4D9E;"></span>A 49.9%</span>
+              <span style="display:flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:2px;background:#5E81D4;"></span>E 33.9%</span>
+              <span style="display:flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:2px;background:#8FAEE6;"></span>B 8.5%</span>
+            </div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-size:12.5px;font-weight:700;color:#1F2C44;margin-bottom:16px;text-align:left;">대분류 26년 EBITDA 비중</div>
+            <div style="position:relative;width:158px;height:158px;margin:0 auto;border-radius:50%;background:conic-gradient(#2A4D9E 0 68%,#5E81D4 68% 86.1%,#8FAEE6 86.1% 94.4%,#B9CEF2 94.4% 99.3%,#E6EEFB 99.3% 100%);">
+              <div style="position:absolute;inset:34px;background:#fff;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;"><span style="font-size:21px;font-weight:800;color:#1F2C44;">1,308</span><span style="font-size:11px;color:#8A94A6;">억</span></div>
+            </div>
+            <div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:16px;font-size:10.5px;color:#5A6577;">
+              <span style="display:flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:2px;background:#2A4D9E;"></span>A 68%</span>
+              <span style="display:flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:2px;background:#5E81D4;"></span>E 18.1%</span>
+              <span style="display:flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:2px;background:#8FAEE6;"></span>B 8.3%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- showcase B: PLM scatter -->
+    <div data-reveal style="display:grid;grid-template-columns:1fr 340px;gap:48px;align-items:center;margin-bottom:64px;">
+      <div style="background:#fff;border:1px solid #E2E7F0;border-radius:18px;padding:8px;box-shadow:0 24px 60px rgba(15,30,61,0.10);">
+        <img src="assets/cf524b85.png" alt="솔루션 Segment 분류 - 4분면 PLM 분석" style="display:block;width:100%;height:auto;border-radius:12px;border:1px solid #EEF1F7;">
+      </div>
+      <div>
+        <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 13px;background:#EAF0FF;border-radius:999px;margin-bottom:18px;">
+          <svg class="ic" style="font-size:15px;color:#2A4D9E;"><use href="#ic-scatter"></use></svg>
+          <span style="font-size:12.5px;font-weight:600;color:#2A4D9E;">PLM 분석</span>
+        </div>
+        <h3 style="margin:0 0 14px;font-size:27px;font-weight:700;letter-spacing:-0.02em;">4분면 위에서<br>포트폴리오를 진단</h3>
+        <p style="margin:0;font-size:15px;line-height:1.7;color:#5A6577;">인당 EBITDA와 인당 매출을 두 축으로, 각 솔루션이 적극성장·수익성강화·외형확대·슬림화 중 어느 구역에 있는지 한눈에 보입니다. 점 색상은 3년 매출 CAGR 구간을 나타냅니다.</p>
+      </div>
+    </div>
+
+    <!-- showcase A: ranking -->
+    <div data-reveal style="display:grid;grid-template-columns:340px 1fr;gap:48px;align-items:center;">
+      <div>
+        <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 13px;background:#EAF0FF;border-radius:999px;margin-bottom:18px;">
+          <svg class="ic" style="font-size:15px;color:#2A4D9E;"><use href="#ic-ranking"></use></svg>
+          <span style="font-size:12.5px;font-weight:600;color:#2A4D9E;">전체 순위</span>
+        </div>
+        <h3 style="margin:0 0 14px;font-size:27px;font-weight:700;letter-spacing:-0.02em;">소분류 50개를<br>지표 순으로 정렬</h3>
+        <p style="margin:0;font-size:15px;line-height:1.7;color:#5A6577;">3년 평균 수익률, 인당 EBITDA, 인당 매출, 3년 매출 CAGR — 원하는 지표를 선택하면 모든 세분류가 즉시 내림차순으로 재정렬됩니다. 순위표는 CSV·Excel로 내려받을 수 있습니다.</p>
+      </div>
+      <div style="background:#fff;border:1px solid #E2E7F0;border-radius:18px;padding:8px;box-shadow:0 24px 60px rgba(15,30,61,0.10);">
+        <div style="border-radius:12px;overflow:hidden;border:1px solid #EEF1F7;">
+          <div style="padding:16px 18px 10px;border-bottom:1px solid #EEF1F7;">
+            <div style="font-size:14px;font-weight:700;color:#1F2C44;margin-bottom:12px;">전체 순위</div>
+            <div style="display:flex;gap:18px;font-size:12px;color:#9AA4B6;">
+              <span>3년 평균 수익률</span><span>인당 EBITDA</span><span>인당 매출</span>
+              <span style="color:#2A4D9E;font-weight:600;border-bottom:2px solid #2A4D9E;padding-bottom:8px;">3년 매출 CAGR</span>
+            </div>
+          </div>
+          <div style="padding:16px 18px 18px;display:flex;flex-direction:column;gap:9px;">
+            <div style="display:flex;align-items:center;gap:10px;"><span style="width:74px;font-size:11px;color:#5A6577;text-align:right;">l Subset 30</span><span style="flex:1;height:13px;border-radius:3px;background:#1E3463;width:100%;"></span><span style="width:40px;font-size:11px;font-weight:600;color:#1F2C44;">116.9</span></div>
+            <div style="display:flex;align-items:center;gap:10px;"><span style="width:74px;font-size:11px;color:#5A6577;text-align:right;">l Subset 15</span><span style="height:13px;border-radius:3px;background:#2A4D9E;width:76%;"></span><span style="font-size:11px;font-weight:600;color:#1F2C44;">89.1</span></div>
+            <div style="display:flex;align-items:center;gap:10px;"><span style="width:74px;font-size:11px;color:#5A6577;text-align:right;">c Subset 5</span><span style="height:13px;border-radius:3px;background:#345692;width:75%;"></span><span style="font-size:11px;font-weight:600;color:#1F2C44;">87.6</span></div>
+            <div style="display:flex;align-items:center;gap:10px;"><span style="width:74px;font-size:11px;color:#5A6577;text-align:right;">b Subset 3</span><span style="height:13px;border-radius:3px;background:#4A6BAC;width:55%;"></span><span style="font-size:11px;font-weight:600;color:#1F2C44;">63.8</span></div>
+            <div style="display:flex;align-items:center;gap:10px;"><span style="width:74px;font-size:11px;color:#5A6577;text-align:right;">g Subset 12</span><span style="height:13px;border-radius:3px;background:#5E81D4;width:50%;"></span><span style="font-size:11px;font-weight:600;color:#1F2C44;">58.1</span></div>
+            <div style="display:flex;align-items:center;gap:10px;"><span style="width:74px;font-size:11px;color:#5A6577;text-align:right;">l Subset 29</span><span style="height:13px;border-radius:3px;background:#7796DC;width:36%;"></span><span style="font-size:11px;font-weight:600;color:#1F2C44;">42.4</span></div>
+            <div style="display:flex;align-items:center;gap:10px;"><span style="width:74px;font-size:11px;color:#5A6577;text-align:right;">l Subset 18</span><span style="height:13px;border-radius:3px;background:#8FAEE6;width:30%;"></span><span style="font-size:11px;font-weight:600;color:#1F2C44;">34.6</span></div>
+            <div style="display:flex;align-items:center;gap:10px;"><span style="width:74px;font-size:11px;color:#5A6577;text-align:right;">b Subset 4</span><span style="height:13px;border-radius:3px;background:#A6BFEC;width:26%;"></span><span style="font-size:11px;font-weight:600;color:#1F2C44;">30.2</span></div>
+            <div style="display:flex;align-items:center;gap:10px;"><span style="width:74px;font-size:11px;color:#5A6577;text-align:right;">h Subset 13</span><span style="height:13px;border-radius:3px;background:#B9CEF2;width:23%;"></span><span style="font-size:11px;font-weight:600;color:#1F2C44;">26.7</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- SPECIAL ZONE -->
+<section id="special" style="background:#0A1326;padding:104px 24px;position:relative;overflow:hidden;">
+  <div style="position:absolute;top:-80px;right:-60px;width:500px;height:380px;background:radial-gradient(closest-side,rgba(192,57,43,0.22),transparent);filter:blur(10px);"></div>
+  <div data-reveal style="position:relative;max-width:1080px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;">
+    <div>
+      <div style="display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border:1px solid rgba(229,72,77,0.4);background:rgba(229,72,77,0.1);border-radius:999px;margin-bottom:24px;">
+        <svg class="ic" style="font-size:16px;color:#FF7A7A;"><use href="#ic-shield"></use></svg>
+        <span style="font-size:12.5px;font-weight:600;color:#FF9D9D;">특별 관리 구역</span>
+      </div>
+      <h2 style="margin:0 0 18px;font-size:40px;line-height:1.2;letter-spacing:-0.03em;font-weight:800;color:#fff;">놓치기 쉬운 저성과 영역을<br>시스템이 먼저 짚어냅니다</h2>
+      <p style="margin:0 0 28px;font-size:16.5px;line-height:1.75;color:#AEBBD6;">지표가 기준 이하로 내려간 솔루션은 슬림화 대상(Q3) 구역으로 자동 분리됩니다. 낮은 수익성과 낮은 매출이 겹치는 솔루션을 별도로 모아 관리하므로, 의사결정이 늦어지지 않습니다.</p>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;align-items:center;gap:12px;"><svg class="ic" style="font-size:20px;color:#5BE3A0;"><use href="#ic-check"></use></svg><span style="font-size:15px;color:#D7DEEE;">기준 미달 솔루션 자동 식별 및 별도 구역화</span></div>
+        <div style="display:flex;align-items:center;gap:12px;"><svg class="ic" style="font-size:20px;color:#5BE3A0;"><use href="#ic-check"></use></svg><span style="font-size:15px;color:#D7DEEE;">슬림화·외형확대 등 권고 방향 함께 표시</span></div>
+        <div style="display:flex;align-items:center;gap:12px;"><svg class="ic" style="font-size:20px;color:#5BE3A0;"><use href="#ic-check"></use></svg><span style="font-size:15px;color:#D7DEEE;">3개년 추세로 일시적 부진과 구조적 부진 구분</span></div>
+      </div>
+    </div>
+    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:22px;padding:26px;backdrop-filter:blur(6px);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+        <span style="font-size:13px;font-weight:600;color:#C4D0E8;">슬림화 대상 · Q3</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#FF9D9D;">6 SOLUTIONS</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:11px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:13px 15px;background:rgba(229,72,77,0.1);border:1px solid rgba(229,72,77,0.22);border-radius:12px;"><span style="font-size:13.5px;color:#fff;">c Subset 6</span><span style="font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#FF9D9D;">CAGR -9.6%</span></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:13px 15px;background:rgba(229,72,77,0.1);border:1px solid rgba(229,72,77,0.22);border-radius:12px;"><span style="font-size:13.5px;color:#fff;">l Subset 25</span><span style="font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#FF9D9D;">CAGR -14.1%</span></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:13px 15px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:12px;"><span style="font-size:13.5px;color:#D7DEEE;">e Subset 9</span><span style="font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#E0A86A;">CAGR -4.9%</span></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:13px 15px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:12px;"><span style="font-size:13.5px;color:#D7DEEE;">l Subset 14</span><span style="font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#E0A86A;">CAGR -4.3%</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer style="background:#0A1326;padding:48px 24px;border-top:1px solid rgba(255,255,255,0.06);">
+  <div style="max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#3B6FE0,#1E3463);display:flex;align-items:center;justify-content:center;">
+        <svg class="ic" style="color:#fff;font-size:15px;"><use href="#ic-chart-square"></use></svg>
+      </div>
+      <span style="font-weight:700;font-size:15px;color:#fff;">New 솔루션팀 PLM 대시보드</span>
+    </div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#56668C;">© 2026 Version 1.0</div>
+  </div>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- Hero grid mask reveal ---- */
+  var hero = document.querySelector('[data-hero]');
+  var grid = document.querySelector('[data-reveal-grid]');
+  var video = document.querySelector('[data-hero-video]');
+  var TILE = 76; // target tile size in px
+
+  function buildGrid() {
+    if (!hero || !grid) return;
+    grid.innerHTML = '';
+    grid.classList.remove('revealed');
+    var w = hero.clientWidth, h = hero.clientHeight;
+    var cols = Math.max(1, Math.ceil(w / TILE));
+    var rows = Math.max(1, Math.ceil(h / TILE));
+    grid.style.gridTemplateColumns = 'repeat(' + cols + ',1fr)';
+    grid.style.gridTemplateRows = 'repeat(' + rows + ',1fr)';
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < cols * rows; i++) {
+      var r = Math.floor(i / cols), c = i % cols;
+      var tile = document.createElement('div');
+      tile.className = 'tile';
+      // clean diagonal sweep (top-left -> bottom-right) for a sequential flip
+      var delay = reduce ? 0 : (r + c) * 70 + Math.random() * 35;
+      tile.style.transitionDelay = delay + 'ms';
+      frag.appendChild(tile);
+    }
+    grid.appendChild(frag);
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { grid.classList.add('revealed'); });
+    });
+  }
+
+  buildGrid();
+
+  // Rebuild on resize only while tiles are still present (i.e. before video ends).
+  var rz;
+  window.addEventListener('resize', function () {
+    if (!grid || grid.style.display === 'none') return;
+    clearTimeout(rz);
+    rz = setTimeout(buildGrid, 250);
+  });
+
+  /* ---- Video disappears when playback completes ---- */
+  if (video) {
+    var hideHero = function () {
+      video.style.opacity = '0';
+      if (grid) grid.style.opacity = '0';
+      setTimeout(function () {
+        video.style.display = 'none';
+        if (grid) grid.style.display = 'none';
+      }, 1100);
+    };
+    video.addEventListener('ended', hideHero);
+    // Fallback: if autoplay is blocked, try to play; if it never starts, leave hero as-is.
+    var p = video.play && video.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+
+  /* ---- Scroll reveal for sections ---- */
+  var items = document.querySelectorAll('[data-reveal]');
+  if (reduce || !('IntersectionObserver' in window)) {
+    items.forEach(function (el) { el.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    items.forEach(function (el) { io.observe(el); });
+  }
+})();
+</script>
+
+</body>
+</html>
